@@ -1,9 +1,9 @@
 package com.example.server.config;
 
 import com.example.server.repository.UserRepo;
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.http.HttpMethod;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -44,56 +44,56 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
-            // For a REST-ish API and actuator checks
-            .csrf(csrf -> csrf.disable())
+                // REST-ish app: disable CSRF so POST from fetch works without token
+                .csrf(csrf -> csrf.disable())
 
-            .authorizeHttpRequests(auth -> auth
-                // Actuator: allow basic health checks without auth
-                .requestMatchers("/actuator/health", "/actuator/info").permitAll()
+                // Authorization
+                .authorizeHttpRequests(auth -> auth
+                        // allow the UI + static files
+                        .requestMatchers(
+                                "/", "/index.html",
+                                "/**/*.css", "/**/*.js",
+                                "/**/*.map",
+                                "/**/*.png", "/**/*.jpg", "/**/*.jpeg", "/**/*.gif", "/**/*.svg",
+                                "/favicon.ico"
+                        ).permitAll()
 
-                // Your public endpoints
-                .requestMatchers("/health", "/auth/register", "/auth/login").permitAll()
+                        // allow auth + basic health
+                        .requestMatchers("/auth/register", "/auth/login", "/auth/logout", "/health", "/actuator/health").permitAll()
 
-                // Preflight (optional but avoids CORS pain)
-                .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+                        // optional admin zone
+                        .requestMatchers("/admin/**").hasRole("ADMIN")
 
-                // Admin area example
-                .requestMatchers("/admin/**").hasRole("ADMIN")
+                        // everything else requires login
+                        .anyRequest().authenticated()
+                )
 
-                // Everything else secured
-                .anyRequest().authenticated()
-            )
+                // REST-style errors (no HTML redirect)
+                .exceptionHandling(ex -> ex
+                        .authenticationEntryPoint((req, res, e) -> res.sendError(HttpServletResponse.SC_UNAUTHORIZED))
+                        .accessDeniedHandler((req, res, e) -> res.sendError(HttpServletResponse.SC_FORBIDDEN))
+                )
 
-            // Enables curl -u user:pass for secured endpoints (if you need it)
-            .httpBasic(Customizer.withDefaults())
+                // IMPORTANT: /auth/login expects x-www-form-urlencoded (username=...&password=...)
+                .formLogin(form -> form
+                        .loginProcessingUrl("/auth/login")
+                        .successHandler((req, res, auth) -> {
+                            res.setStatus(200);
+                            res.setContentType("text/plain");
+                            res.getWriter().write("OK");
+                        })
+                        .failureHandler((req, res, ex) -> res.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Bad credentials"))
+                        .permitAll()
+                )
 
-            // Session/form login endpoint (no redirects)
-            .formLogin(form -> form
-                .loginProcessingUrl("/auth/login")
-                .successHandler((req, res, authentication) -> {
-                    res.setStatus(200);
-                    res.setContentType("text/plain");
-                    res.getWriter().write("OK");
-                })
-                .failureHandler((req, res, ex) -> {
-                    res.setStatus(401);
-                    res.setContentType("text/plain");
-                    res.getWriter().write("FAIL");
-                })
-                .permitAll()
-            )
+                .logout(logout -> logout
+                        .logoutUrl("/auth/logout")
+                        .invalidateHttpSession(true)
+                        .deleteCookies("JSESSIONID")
+                )
 
-            // REST-style errors (no HTML login pages)
-            .exceptionHandling(ex -> ex
-                .authenticationEntryPoint((req, res, e) -> res.sendError(401, "Unauthorized"))
-                .accessDeniedHandler((req, res, e) -> res.sendError(403, "Forbidden"))
-            )
-
-            .logout(logout -> logout
-                .logoutUrl("/auth/logout")
-                .invalidateHttpSession(true)
-                .deleteCookies("JSESSIONID")
-            );
+                // optional: allow curl -u user:pass on endpoints if you ever want it
+                .httpBasic(Customizer.withDefaults());
 
         return http.build();
     }

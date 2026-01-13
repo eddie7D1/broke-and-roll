@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Broke & Roll</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="bg"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">B&R</div>
+      <div>
+        <div class="title">Broke & Roll</div>
+        <div class="subtitle">Turn-based finance game • Untold Trip scenario</div>
+      </div>
+    </div>
+
+    <div class="status">
+      <span class="dot" id="apiDot"></span>
+      <span id="apiText">API: checking…</span>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="grid">
+      <div class="card glass">
+        <div class="cardTitle">1) Auth</div>
+
+        <div class="tabs">
+          <button class="tab active" id="tabLogin">Login</button>
+          <button class="tab" id="tabRegister">Register</button>
+        </div>
+
+        <form id="authForm" class="form">
+          <label>
+            <span>Username</span>
+            <input id="username" autocomplete="username" required />
+          </label>
+
+          <label id="emailWrap" class="hidden">
+            <span>Email</span>
+            <input id="email" type="email" autocomplete="email" />
+          </label>
+
+          <label>
+            <span>Password</span>
+            <input id="password" type="password" autocomplete="current-password" required />
+          </label>
+
+          <button class="btn primary" type="submit" id="authBtn">Login</button>
+          <div class="hint">Uses session cookies (fetch with credentials).</div>
+        </form>
+
+        <div class="toast" id="authToast"></div>
+      </div>
+
+      <div class="card glass">
+        <div class="cardTitle">2) Session</div>
+
+        <div class="row">
+          <button class="btn" id="btnStart">Start Session</button>
+          <button class="btn" id="btnRefreshTxns">Refresh Txns</button>
+          <button class="btn" id="btnReport">Generate Report</button>
+        </div>
+
+        <div class="kv">
+          <div><span>User:</span> <b id="uiUser">—</b></div>
+          <div><span>Session:</span> <b id="uiSession">—</b></div>
+          <div><span>Scenario:</span> <b id="uiScenario">—</b></div>
+        </div>
+
+        <div class="meter">
+          <div class="meterLabel">
+            <span>Balance</span>
+            <span id="uiBalance">—</span>
+          </div>
+          <div class="bar">
+            <div class="fill" id="balanceFill"></div>
+          </div>
+        </div>
+
+        <div class="mini">
+          <div class="pill">turn <b id="uiTurn">—</b></div>
+          <div class="pill">risk <b id="uiRisk">—</b></div>
+          <div class="pill">started <b id="uiStart">—</b></div>
+        </div>
+
+        <div class="toast" id="sessionToast"></div>
+      </div>
+
+      <div class="card glass wide">
+        <div class="cardTitle">3) Choose your move</div>
+        <div class="actions" id="actions">
+          <!-- buttons injected -->
+        </div>
+        <div class="hint">
+          In your server code, valid actionCodes are:
+          <b>TRAIN_TICKET, CHEAP_FOOD, FANCY_MEAL, HOSTEL, AIRBNB, GAMBLE_SMALL, GAMBLE_BIG</b>.
+        </div>
+        <div class="toast" id="actionToast"></div>
+      </div>
+
+      <div class="card glass wide">
+        <div class="cardTitle">4) Transactions</div>
+        <div class="tableWrap">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>Category</th>
+                <th>Description</th>
+                <th class="num">Amount</th>
+              </tr>
+            </thead>
+            <tbody id="txBody">
+              <tr><td colspan="4" class="muted">No data yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card glass wide">
+        <div class="cardTitle">5) Money Personality Report</div>
+        <div id="reportBox" class="report muted">Generate a report after a few turns.</div>
+      </div>
+    </section>
+
+    <footer class="foot">
+      Tip: open <code>http://localhost:8080/</code> after starting the server.
+    </footer>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>
