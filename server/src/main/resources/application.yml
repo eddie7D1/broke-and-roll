@@ -1,0 +1,31 @@
+server:
+  port: 8080
+
+socket:
+  port: 9090
+
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/brokeroll
+    username: admin
+    password: adminpass
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+
+  session:
+    timeout: 30m
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: always
+
+
+
